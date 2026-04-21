@@ -1,0 +1,83 @@
+{% extends "recordings/base.html" %}
+{% block title %}Edit {{ target.username }} — CallLogs{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'recordings:manage_panel' %}" class="btn-back">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+  <div>
+    <h5 class="fw-bold text-dark mb-0">Edit User</h5>
+    <p class="text-muted small mb-0">{{ target.username }}</p>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        {% if error %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 mb-4 small">
+          <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" autocomplete="off">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Username</label>
+            <input type="text" class="form-control bg-light" value="{{ target.username }}" disabled>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">
+              New Password
+              <span class="fw-normal text-muted">(leave blank to keep current)</span>
+            </label>
+            <input type="password" name="password" class="form-control"
+                   autocomplete="new-password" placeholder="Enter a new password">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Confirm New Password</label>
+            <input type="password" name="password2" class="form-control"
+                   autocomplete="new-password" placeholder="Repeat the new password">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Allowed Extensions</label>
+            <input type="text" name="allowed_extensions" class="form-control font-monospace"
+                   value="{{ profile.allowed_extensions }}"
+                   placeholder="e.g. 5011, 5012, 5013"
+                   autocomplete="off">
+            <div class="form-text">
+              <i class="bi bi-info-circle me-1"></i>
+              Comma-separated. Leave blank = no access to any recordings.
+              {% if target.is_superuser %}Ignored for admin accounts (full access).{% endif %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="form-check">
+              <input type="checkbox" name="is_active" class="form-check-input" id="isActiveCheck"
+                     {% if target.is_active %}checked{% endif %}>
+              <label class="form-check-label small fw-semibold" for="isActiveCheck">
+                Account is active
+              </label>
+            </div>
+            <div class="form-text mt-1">Inactive users cannot sign in.</div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-check-lg me-1"></i>Save Changes
+            </button>
+            <a href="{% url 'recordings:manage_panel' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Call Recordings{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    body { background: #f0f2f5; }
+    .navbar { background: #1a2332 !important; }
+    .navbar-brand { font-weight: 700; letter-spacing: 0.5px; color: #fff !important; }
+    .navbar-brand span { color: #4e9af1; }
+    .card { border: none; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .card-header { border-radius: 12px 12px 0 0 !important; background: #1a2332; color: #fff; }
+    .table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; border-top: none; }
+    .table td { vertical-align: middle; font-size: .9rem; }
+    .badge-outbound { background: #d1fae5; color: #065f46; }
+    .badge-inbound  { background: #dbeafe; color: #1e40af; }
+    .badge-dir { font-size: .75rem; padding: .3em .7em; border-radius: 20px; font-weight: 600; }
+    .duration-pill { background: #f1f5f9; color: #334155; border-radius: 20px; padding: .2em .75em; font-size: .82rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .ext-badge { background: #ede9fe; color: #5b21b6; border-radius: 8px; padding: .2em .6em; font-size: .82rem; font-weight: 700; }
+    .day-card:hover { transform: translateY(-2px); transition: transform .15s; cursor: pointer; }
+    .filter-bar { background: #fff; border-radius: 12px; padding: 1rem 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .table-hover tbody tr:hover { background: #f8faff; }
+    .btn-back { color: #4e9af1; text-decoration: none; font-size: .9rem; }
+    .btn-back:hover { color: #1a6ecf; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-dark mb-4">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="{% url 'recordings:index' %}">
+      <i class="bi bi-telephone-fill me-2" style="color:#4e9af1"></i>Call<span>Logs</span>
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-secondary small d-none d-md-block">NAS · 192.168.0.5 &nbsp;/&nbsp; YEASTARP570</span>
+      {% if user.is_authenticated %}
+        {% if user.is_superuser %}
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-light opacity-75 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="bi bi-gear me-1"></i><span class="d-none d-sm-inline">Admin</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'recordings:manage_panel' %}"><i class="bi bi-people me-2"></i>Users</a></li>
+            <li><a class="dropdown-item" href="{% url 'recordings:manage_extensions' %}"><i class="bi bi-telephone me-2"></i>Extension Names</a></li>
+          </ul>
+        </div>
+        {% endif %}
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-light opacity-75 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted px-3 py-1">Signed in as <strong>{{ user.username }}</strong></span></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <form method="post" action="{% url 'recordings:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item text-danger">
+                  <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<div class="container pb-5">
+  {% if messages %}
+  <div class="mb-3">
+    {% for msg in messages %}
+    <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags }}{% endif %} alert-dismissible fade show py-2 px-3 small" role="alert">
+      {{ msg }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

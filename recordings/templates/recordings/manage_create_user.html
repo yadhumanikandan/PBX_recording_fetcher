@@ -1,0 +1,69 @@
+{% extends "recordings/base.html" %}
+{% block title %}Create User — CallLogs{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'recordings:manage_panel' %}" class="btn-back">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+  <div>
+    <h5 class="fw-bold text-dark mb-0">Create User</h5>
+    <p class="text-muted small mb-0">Add a new account and assign extension access</p>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        {% if error %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 px-3 mb-4 small">
+          <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>{{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" autocomplete="off">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Username</label>
+            <input type="text" name="username" class="form-control" required autofocus
+                   autocomplete="off" placeholder="e.g. john.doe">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Password</label>
+            <input type="password" name="password" class="form-control" required
+                   autocomplete="new-password" placeholder="Choose a password">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Confirm Password</label>
+            <input type="password" name="password2" class="form-control" required
+                   autocomplete="new-password" placeholder="Repeat the password">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-muted">Allowed Extensions</label>
+            <input type="text" name="allowed_extensions" class="form-control font-monospace"
+                   placeholder="e.g. 5011, 5012, 5013"
+                   autocomplete="off">
+            <div class="form-text">
+              <i class="bi bi-info-circle me-1"></i>
+              Comma-separated extension numbers this user may listen to.
+              Leave blank to deny access to all recordings.
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-person-check me-1"></i>Create User
+            </button>
+            <a href="{% url 'recordings:manage_panel' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
